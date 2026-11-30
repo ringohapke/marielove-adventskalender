@@ -77,6 +77,9 @@
   'use strict';
   // Zum Testen z. B. '2026-12-12T12:00:00+01:00', im Betrieb null.
   const DEMO_DATE = null;
+  // Für die öffentliche Vorschau ist Türchen 1 unabhängig vom Datum offen.
+  // Zum Beenden der Vorschau auf false setzen.
+  const PREVIEW_FIRST_DOOR = true;
   const TIME_ZONE = 'Europe/Berlin';
   // Redaktionelle Impulse. Hier eigene Inhalte einsetzen, keine aktiven Gutscheine.
   const surprises = [
@@ -110,7 +113,7 @@
   const formatter = new Intl.DateTimeFormat('de-DE', { timeZone:TIME_ZONE, year:'numeric', month:'numeric', day:'numeric' });
   function adventState(date) {
     const parts = Object.fromEntries(formatter.formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]));
-    return { year:parts.year, month:parts.month, day:parts.day, available:parts.month === 12 ? Math.min(parts.day,24) : 0 };
+    return { year:parts.year, month:parts.month, day:parts.day, available:Math.max(PREVIEW_FIRST_DOOR ? 1 : 0, parts.month === 12 ? Math.min(parts.day,24) : 0) };
   }
   const now = () => new Date(DEMO_DATE || Date.now());
   const storage = {
@@ -145,8 +148,8 @@
     });
     const count = [...opened].filter(n => n<=state.available).length;
     $('count').textContent = count+' von 24 Glücksmomenten entdeckt'; $('progress').value = count;
-    $('status').textContent = (DEMO_DATE ? 'Vorschau · ' : '') + (state.month!==12
-      ? 'Die Vorfreude beginnt: Am 1. Dezember '+state.year+' öffnet sich das erste Türchen.'
+    $('status').textContent = (PREVIEW_FIRST_DOOR ? 'Vorschau: Türchen 1 ist schon für Dich offen. ' : DEMO_DATE ? 'Vorschau · ' : '') + (state.month!==12
+      ? (PREVIEW_FIRST_DOOR ? 'Die weiteren Türchen öffnen sich im Dezember jeweils an ihrem Tag.' : 'Die Vorfreude beginnt: Am 1. Dezember '+state.year+' öffnet sich das erste Türchen.')
       : state.day>24 ? 'Frohe Weihnachten! Alle Türchen bleiben bis zum 31. Dezember für Dich offen.'
       : 'Heute ist der '+state.day+'. Dezember. Du kannst auch vergangene Türchen öffnen.');
   }
