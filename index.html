@@ -44,6 +44,9 @@
   .heart { display:block; color:var(--pink); font-size:3rem; line-height:1; margin-bottom:22px; }
   #giftTitle { font-size:2rem; }
   #giftText { color:#575057; margin:18px 0 26px; }
+  #giftCode { margin:0 0 26px; }
+  #giftCode code { display:block; padding:14px; border:2px dashed var(--pink); border-radius:7px; background:var(--paper); font:700 1.7rem/1.4 Montserrat,"Avenir Next",Arial,sans-serif; letter-spacing:2px; user-select:all; }
+  #giftCode small { display:block; margin-top:8px; color:#655a60; }
   @media(max-width:620px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 16px; gap:9px; } .door { min-height:96px; } .top { padding:12px 16px; } .status { margin-inline:16px; } }
   @media(max-width:370px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }
@@ -70,7 +73,7 @@
 </dialog>
 <dialog id="gift" aria-labelledby="giftTitle" aria-describedby="giftText">
   <header class="top"><span id="giftDay" class="eyebrow"></span><button class="close" id="closeGift" aria-label="Türchen schließen" autofocus>×</button></header>
-  <div class="gift-body"><span class="heart" aria-hidden="true">♡</span><h2 id="giftTitle"></h2><p id="giftText"></p><button class="primary" id="back">Zurück zum Kalender</button></div>
+  <div class="gift-body"><span class="heart" aria-hidden="true">♡</span><h2 id="giftTitle"></h2><p id="giftText"></p><div id="giftCode" hidden><code>Advent10</code><small>Beispielcode für die Vorschau – kein aktiver Gutschein.</small></div><button class="primary" id="back">Zurück zum Kalender</button></div>
 </dialog>
 <script>
 (() => {
@@ -83,7 +86,7 @@
   const TIME_ZONE = 'Europe/Berlin';
   // Redaktionelle Impulse. Hier eigene Inhalte einsetzen, keine aktiven Gutscheine.
   const surprises = [
-    ['Hallo, Vorfreude!', 'Mach Dir Dein Lieblingsgetränk und nimm Dir heute zehn Minuten nur für Dich. Dein Advent darf entspannt beginnen.'],
+    ['Deine erste Adventsüberraschung', 'Ein kleiner Vorgeschmack auf Deinen Advent: Hier wartet Dein Beispielcode auf Dich.'],
     ['Ein Lieblingssong', 'Leg einen Song auf, der Dir sofort gute Laune macht. Mitsingen und Mittanzen ausdrücklich erwünscht.'],
     ['Ein Kompliment für Dich', 'Was magst Du heute an Dir? Schreib es auf und bewahre diesen kleinen Gedanken für später auf.'],
     ['Handy aus. Ruhe an.', 'Gönn Dir eine halbe Stunde ohne Bildschirm. Vielleicht mit einem Buch, vielleicht einfach mit geschlossenen Augen.'],
@@ -159,6 +162,7 @@
     opened.add(day); storage.set(activeKey, JSON.stringify([...opened])); refresh();
     $('giftDay').textContent = 'Dein '+day+'. Dezember';
     $('giftTitle').textContent = surprises[day-1][0]; $('giftText').textContent = surprises[day-1][1];
+    $('giftCode').hidden = day !== 1;
     gift.showModal();
   }
   function launch() {
