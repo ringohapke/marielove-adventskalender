@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111">
+<title>24 kleine Glücksmomente · marielove.</title>
+<style>
+  :root { color-scheme: light; --pink:#ee3372; --ink:#111; --paper:#fbf8fa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 Montserrat,"Avenir Next",Arial,sans-serif; }
+  button { font:inherit; cursor:pointer; }
+  button:focus-visible { outline:3px solid #a91346; outline-offset:4px; }
+  .brand { font-size:1.8rem; font-weight:800; letter-spacing:-1.5px; }
+  .brand span { color:var(--pink); }
+  .landing { min-height:100svh; display:grid; place-content:center; text-align:center; padding:24px; }
+  .landing h1 { font-size:clamp(2rem,6vw,4rem); line-height:1.1; letter-spacing:-2px; margin:24px 0 12px; }
+  .primary { border:0; border-radius:6px; background:var(--ink); color:white; padding:14px 24px; font-weight:700; min-height:48px; }
+  .landing .primary { justify-self:center; margin-top:16px; }
+  dialog { width:min(940px,calc(100% - 24px)); max-height:calc(100dvh - 24px); padding:0; border:0; border-radius:14px; color:var(--ink); background:var(--paper); box-shadow:0 24px 100px #0005; }
+  dialog::backdrop { background:rgb(0 0 0 / .72); backdrop-filter:blur(5px); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 24px; background:#fff; border-bottom:1px solid #e9e2e5; position:sticky; top:0; z-index:2; }
+  .close { width:44px; height:44px; flex-shrink:0; border:1px solid #ddd; border-radius:50%; background:#fff; font-size:1.7rem; line-height:1; }
+  .intro { text-align:center; padding:28px 20px 18px; }
+  .eyebrow { font-size:.8rem; font-weight:800; letter-spacing:2px; text-transform:uppercase; margin:0 0 8px; }
+  h2 { font-size:clamp(1.9rem,5vw,3.4rem); letter-spacing:-1.6px; line-height:1.08; margin:0 0 14px; }
+  h2 span { color:#c21c53; }
+  .intro p:last-child { margin:0 auto; max-width:540px; color:#575057; }
+  .status { margin:0 24px 18px; padding:10px 16px; background:#fff; border-left:3px solid var(--pink); font-size:.9rem; }
+  .grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; padding:0 24px; }
+  .door { min-height:112px; position:relative; display:grid; place-content:center; gap:2px; border:1px solid #e7d6dd; border-radius:7px; background:#f5e5ec; color:#582237; transition:transform .18s,box-shadow .18s; }
+  .door:nth-child(3n) { background:#fff; }
+  .door:nth-child(4n) { background:#222; border-color:#222; color:#fff; }
+  .door .number { font-size:2.2rem; font-weight:800; line-height:1.2; letter-spacing:-1px; }
+  .door .label { font-size:.75rem; }
+  .door[aria-disabled="true"] { cursor:not-allowed; }
+  .door:not([aria-disabled="true"]):hover { transform:translateY(-3px); box-shadow:0 8px 18px #66113120; }
+  .door.today { background:var(--pink); color:#111; border-color:var(--pink); box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pink); }
+  .door.opened::after { content:"✓"; position:absolute; right:9px; top:5px; font-size:.9rem; }
+  .footer { padding:18px 24px 24px; text-align:center; font-size:.85rem; color:#655a60; }
+  progress { display:block; width:180px; height:6px; margin:10px auto; accent-color:var(--pink); }
+  #gift { width:min(480px,calc(100% - 24px)); background:#fff; }
+  .gift-body { padding:30px; text-align:center; }
+  .heart { display:block; color:var(--pink); font-size:3rem; line-height:1; margin-bottom:22px; }
+  #giftTitle { font-size:2rem; }
+  #giftText { color:#575057; margin:18px 0 26px; }
+  @media(max-width:620px) { .grid { grid-template-columns:repeat(4,minmax(0,1fr)); padding:0 16px; gap:9px; } .door { min-height:96px; } .top { padding:12px 16px; } .status { margin-inline:16px; } }
+  @media(max-width:370px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }
+</style>
+</head>
+<body>
+<main class="landing">
+  <div class="brand">marielove<span>.</span></div>
+  <h1>Mehr Vorfreude.<br>Mehr Zeit für Dich.</h1>
+  <p>24 kleine Glücksmomente für Deinen Dezember.</p>
+  <button class="primary" id="launch">Adventskalender öffnen</button>
+  <noscript>Bitte aktiviere JavaScript, um die Türchen zu öffnen.</noscript>
+</main>
+<dialog id="calendar" aria-labelledby="calendarTitle" aria-describedby="calendarDescription">
+  <header class="top"><div class="brand">marielove<span>.</span></div><button class="close" id="closeCalendar" aria-label="Adventskalender schließen" autofocus>×</button></header>
+  <div class="intro">
+    <p class="eyebrow">Dein Advent. Dein Moment.</p>
+    <h2 id="calendarTitle">24 Türchen.<br><span>Ganz viel Vorfreude.</span></h2>
+    <p id="calendarDescription">Mach es Dir schön. Hinter jedem Türchen wartet ein kleiner Impuls für mehr Wohlfühlzeit – allein oder zu zweit.</p>
+  </div>
+  <p class="status" id="status" role="status"></p>
+  <div class="grid" id="doors" role="group" aria-label="24 Adventstürchen"></div>
+  <footer class="footer"><span id="count"></span><progress id="progress" max="24" value="0" aria-label="Geöffnete Türchen"></progress>Mit Liebe durch den Advent. Jeden Tag ein bisschen mehr.</footer>
+</dialog>
+<dialog id="gift" aria-labelledby="giftTitle" aria-describedby="giftText">
+  <header class="top"><span id="giftDay" class="eyebrow"></span><button class="close" id="closeGift" aria-label="Türchen schließen" autofocus>×</button></header>
+  <div class="gift-body"><span class="heart" aria-hidden="true">♡</span><h2 id="giftTitle"></h2><p id="giftText"></p><button class="primary" id="back">Zurück zum Kalender</button></div>
+</dialog>
+<script>
+(() => {
+  'use strict';
+  // Zum Testen z. B. '2026-12-12T12:00:00+01:00', im Betrieb null.
+  const DEMO_DATE = null;
+  const TIME_ZONE = 'Europe/Berlin';
+  // Redaktionelle Impulse. Hier eigene Inhalte einsetzen, keine aktiven Gutscheine.
+  const surprises = [
+    ['Hallo, Vorfreude!', 'Mach Dir Dein Lieblingsgetränk und nimm Dir heute zehn Minuten nur für Dich. Dein Advent darf entspannt beginnen.'],
+    ['Ein Lieblingssong', 'Leg einen Song auf, der Dir sofort gute Laune macht. Mitsingen und Mittanzen ausdrücklich erwünscht.'],
+    ['Ein Kompliment für Dich', 'Was magst Du heute an Dir? Schreib es auf und bewahre diesen kleinen Gedanken für später auf.'],
+    ['Handy aus. Ruhe an.', 'Gönn Dir eine halbe Stunde ohne Bildschirm. Vielleicht mit einem Buch, vielleicht einfach mit geschlossenen Augen.'],
+    ['Wärme fürs Herz', 'Eine kuschelige Decke und ein warmer Tee: Manchmal braucht ein schöner Abend gar nicht viel.'],
+    ['Kleine Nikolausfreude', 'Überrasche jemanden mit einer lieben Nachricht. Ein ehrliches „Schön, dass es Dich gibt“ passt in jeden Nikolausstiefel.'],
+    ['Dein Wohlfühlplatz', 'Mach eine kleine Ecke Deiner Wohnung besonders gemütlich. Nur für Dich und Deine nächste Pause.'],
+    ['Zeit für Nähe', 'Wenn Ihr beide Lust habt, nehmt Euch bewusst Zeit für eine lange Umarmung. Allein? Schenk Dir einen gemütlichen Moment.'],
+    ['Ein bisschen Winterluft', 'Dreh eine kleine Runde draußen und entdecke drei Dinge, die Dir gefallen. Danach ist es drinnen gleich noch gemütlicher.'],
+    ['Deine Wunschliste', 'Welcher kleine Wunsch würde Deinen Alltag schöner machen? Schreib ihn auf – Zeit und Ruhe zählen genauso wie Dinge.'],
+    ['Heute darf es leicht sein', 'Welche unwichtige Aufgabe kann warten? Schenk Dir die freie Zeit und mach etwas, das Dir Freude bereitet.'],
+    ['Halbzeit mit Herz', 'Zwölf Türchen voller Vorfreude. Denk an einen schönen Moment dieser Woche und lass ihn noch einmal aufleben.'],
+    ['Ein Abend nach Deinem Geschmack', 'Such Dir einen Film aus, auf den Du wirklich Lust hast. Lieblingssnack dazu, fertig ist Dein kleines Date mit Dir.'],
+    ['Danke sagen', 'Wer hat Dir dieses Jahr gutgetan? Vielleicht ist heute der richtige Moment für ein kleines Dankeschön.'],
+    ['Wohlfühlen beginnt bei Dir', 'Zieh etwas an, in dem Du Dich rundum wohlfühlst. Heute entscheidest nur Du, was sich gut anfühlt.'],
+    ['Zeit zu zweit', 'Plant einen gemeinsamen Abend ohne große Erwartungen. Jede Person darf einen Wunsch beisteuern. Allein kannst Du Deinen Wunschabend planen.'],
+    ['Eine süße Pause', 'Genieße eine kleine Lieblingsnascherei ganz in Ruhe. Ohne nebenbei schon an die nächste Aufgabe zu denken.'],
+    ['Dein eigener Rhythmus', 'Du musst nicht jede Einladung annehmen. Halte Dir heute ein bisschen Zeit für das frei, was Du gerade brauchst.'],
+    ['Ein schöner Rückblick', 'Schau Dir ein Foto an, das Dich zum Lächeln bringt. Welchen Moment möchtest Du im nächsten Jahr wieder erleben?'],
+    ['Kleine Geste, große Freude', 'Mach jemandem eine kleine Freude, ohne etwas zurückzuerwarten. Ein ehrliches Kompliment ist ein guter Anfang.'],
+    ['Winterpause', 'Mach es Dir heute bewusst gemütlich. Lass die Schultern sinken, atme ruhig und genieße einen Moment ohne Eile.'],
+    ['Vorfreude teilen', 'Erzähl einem lieben Menschen, worauf Du Dich freust. Vielleicht entsteht daraus schon eine schöne gemeinsame Idee.'],
+    ['Gut genug ist wunderbar', 'Es muss nicht alles perfekt sein. Lass heute eine Kleinigkeit einfach gut genug sein und gönn Dir die gewonnene Ruhe.'],
+    ['Frohe Weihnachten!', 'Wir wünschen Dir gemütliche Stunden, liebe Menschen und ganz viel Zeit zum Wohlfühlen. Schön, dass Du mit uns durch den Advent gegangen bist.']
+  ];
+  const $ = id => document.getElementById(id);
+  const calendar = $('calendar'), gift = $('gift');
+  const formatter = new Intl.DateTimeFormat('de-DE', { timeZone:TIME_ZONE, year:'numeric', month:'numeric', day:'numeric' });
+  function adventState(date) {
+    const parts = Object.fromEntries(formatter.formatToParts(date).filter(p => p.type !== 'literal').map(p => [p.type, Number(p.value)]));
+    return { year:parts.year, month:parts.month, day:parts.day, available:parts.month === 12 ? Math.min(parts.day,24) : 0 };
+  }
+  const now = () => new Date(DEMO_DATE || Date.now());
+  const storage = {
+    get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+    set(key,value) { try { localStorage.setItem(key,value); } catch { /* Ohne Speicher bleibt der Kalender bedienbar. */ } }
+  };
+  let state, opened = new Set(), activeKey = '', previousOverflow = '';
+  const buttons = [];
+  for (let day=1; day<=24; day++) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'door';
+    button.innerHTML = '<span class="number">'+day+'</span><span class="label"></span>';
+    button.addEventListener('click', () => openDoor(day));
+    $('doors').append(button); buttons.push(button);
+  }
+  function refresh() {
+    state = adventState(now());
+    const key = 'marielove-advent-' + (DEMO_DATE ? 'demo-' : '') + state.year;
+    if (key !== activeKey) {
+      activeKey = key;
+      try { const saved = JSON.parse(storage.get(key) || '[]'); opened = new Set(Array.isArray(saved) ? saved.filter(n => Number.isInteger(n) && n>=1 && n<=24) : []); }
+      catch { opened = new Set(); }
+    }
+    buttons.forEach((button,i) => {
+      const day = i+1, locked = day>state.available;
+      const label = locked ? 'Ab '+day+'.12.' : opened.has(day) ? 'Noch mal öffnen' : day===state.day ? 'Für Dich heute' : 'Jetzt öffnen';
+      button.setAttribute('aria-disabled', String(locked));
+      button.setAttribute('aria-label', 'Türchen '+day+': '+label);
+      button.classList.toggle('today', state.month===12 && day===state.day);
+      button.classList.toggle('opened', !locked && opened.has(day));
+      button.lastElementChild.textContent = label;
+    });
+    const count = [...opened].filter(n => n<=state.available).length;
+    $('count').textContent = count+' von 24 Glücksmomenten entdeckt'; $('progress').value = count;
+    $('status').textContent = (DEMO_DATE ? 'Vorschau · ' : '') + (state.month!==12
+      ? 'Die Vorfreude beginnt: Am 1. Dezember '+state.year+' öffnet sich das erste Türchen.'
+      : state.day>24 ? 'Frohe Weihnachten! Alle Türchen bleiben bis zum 31. Dezember für Dich offen.'
+      : 'Heute ist der '+state.day+'. Dezember. Du kannst auch vergangene Türchen öffnen.');
+  }
+  function openDoor(day) {
+    refresh();
+    if (day>state.available) { $('status').textContent = 'Noch ein bisschen Vorfreude: Türchen '+day+' öffnet am '+day+'. Dezember '+state.year+'.'; return; }
+    opened.add(day); storage.set(activeKey, JSON.stringify([...opened])); refresh();
+    $('giftDay').textContent = 'Dein '+day+'. Dezember';
+    $('giftTitle').textContent = surprises[day-1][0]; $('giftText').textContent = surprises[day-1][1];
+    gift.showModal();
+  }
+  function launch() {
+    if (calendar.open) return;
+    refresh(); previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden'; calendar.showModal();
+  }
+  $('launch').addEventListener('click',launch);
+  $('closeCalendar').addEventListener('click', () => calendar.close());
+  $('closeGift').addEventListener('click', () => gift.close());
+  $('back').addEventListener('click', () => gift.close());
+  calendar.addEventListener('close', () => { if (gift.open) gift.close(); document.body.style.overflow = previousOverflow; $('launch').focus(); });
+  // Native Dialoge übernehmen Escape, Fokusbegrenzung und Fokus-Rückgabe.
+  for (const dialog of [calendar,gift]) {
+    let outside = false;
+    const isOutside = event => { const r = dialog.getBoundingClientRect(); return event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom; };
+    dialog.addEventListener('pointerdown', event => { outside = event.target===dialog && isOutside(event); });
+    dialog.addEventListener('click', event => { if (outside && event.target===dialog && isOutside(event)) dialog.close(); outside = false; });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  window.addEventListener('storage', event => { if (event.key===activeKey || event.key===null) { activeKey=''; refresh(); } });
+  setInterval(refresh,30000);
+  launch();
+})();
+</script>
+</body>
+</html>
